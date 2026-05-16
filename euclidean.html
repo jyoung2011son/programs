@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>피타고라스 수 시각화 (제한 완화 버전)</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 20px; background-color: #0b0e14; color: white; }
+        .container { max-width: 1000px; margin: auto; background: #161b22; padding: 25px; border-radius: 15px; border: 1px solid #30363d; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .controls { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; justify-content: center; }
+        input { padding: 10px; background: #0d1117; border: 1px solid #30363d; color: #58a6ff; border-radius: 5px; text-align: center; }
+        button { padding: 10px 20px; background: #238636; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #2ea043; }
+        #plot { width: 100%; height: 650px; border-radius: 10px; }
+        .info { background: #0d1117; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9em; border-left: 4px solid #58a6ff; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="text-align:center; color:#58a6ff;">유클리드 공식 (m > n > 0 제한 완화)</h2>
+    <div class="info">
+        <strong>설정:</strong> m과 n이 서로소여야 하거나 홀짝성이 달라야 한다는 규칙을 제거했습니다.<br>
+        오직 <strong>m > n > 0 (자연수)</strong> 조건만 사용하여 피타고라스 수를 생성합니다.
+    </div>
+    
+    <div class="controls">
+        <span>생성 개수:</span>
+        <input type="number" id="countInput" value="100" min="1" max="2000">
+        <button onclick="generateAndPlot()">그래프 생성</button>
+    </div>
+
+    <div id="plot"></div>
+</div>
+
+<script>
+    function generateAndPlot() {
+        const count = parseInt(document.getElementById('countInput').value);
+        let a_coords = [];
+        let b_coords = [];
+        let c_coords = [];
+        let texts = [];
+
+        let found = 0;
+        let m = 2;
+
+        // 서로소/홀짝성 제한 없이 m > n > 0 조건만 적용
+        while (found < count) {
+            for (let n = 1; n < m && found < count; n++) {
+                let a = Math.pow(m, 2) - Math.pow(n, 2);
+                let b = 2 * m * n;
+                let c = Math.pow(m, 2) + Math.pow(n, 2);
+
+                a_coords.push(a);
+                b_coords.push(b);
+                c_coords.push(c);
+                texts.push(`m:${m}, n:${n}<br>(a:${a}, b:${b}, c:${c})`);
+                
+                found++;
+            }
+            m++;
+        }
+
+        const data = [{
+            x: a_coords,
+            y: b_coords,
+            z: c_coords,
+            mode: 'markers',
+            type: 'scatter3d',
+            text: texts,
+            hoverinfo: 'text',
+            marker: {
+                size: 4,
+                color: c_coords,
+                colorscale: 'Viridis',
+                opacity: 0.7,
+                line: { color: '#ffffff', width: 0.5 }
+            }
+        }];
+
+        const layout = {
+            paper_bgcolor: '#161b22',
+            plot_bgcolor: '#161b22',
+            margin: { l: 0, r: 0, b: 0, t: 0 },
+            scene: {
+                xaxis: { title: 'A Axis', gridcolor: "#30363d", color: '#8b949e' },
+                yaxis: { title: 'B Axis', gridcolor: "#30363d", color: '#8b949e' },
+                zaxis: { title: 'C Axis', gridcolor: "#30363d", color: '#8b949e' }
+            },
+            legend: { font: { color: '#ffffff' } }
+        };
+
+        Plotly.newPlot('plot', data, layout);
+    }
+
+    window.onload = generateAndPlot;
+</script>
+
+</body>
+</html>

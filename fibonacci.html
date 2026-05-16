@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Fibonacci Pythagorean 3D Pro</title>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            background: #0b0e14; /* 어두운 배경 */
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+        }
+        .container { 
+            background: #161b22; 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            width: 95%; 
+            max-width: 1200px;
+            border: 1px solid #30363d;
+        }
+        #plot { width: 100%; height: 700px; border-radius: 10px; overflow: hidden; }
+        .inputs { 
+            margin-bottom: 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 15px; 
+        }
+        input { 
+            padding: 10px; 
+            width: 80px; 
+            background: #0d1117; 
+            border: 1px solid #30363d; 
+            color: #58a6ff; 
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        button { 
+            padding: 10px 25px; 
+            cursor: pointer; 
+            background: #238636; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover { background: #2ea043; }
+        h2 { color: #58a6ff; margin-top: 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="text-align:center">Fibonacci-Pythagorean Triple Spiral</h2>
+    <div class="inputs">
+        <span>데이터 개수 (Max 1000*):</span>
+        <input type="number" id="nInput" value="50" min="1" max="1000">
+        <button onclick="update()">GENERATE GRAPH</button>
+    </div>
+    <div id="plot"></div>
+</div>
+
+<script>
+    function update() {
+        const n = parseInt(document.getElementById('nInput').value);
+        
+        // 피보나치 수열 생성 (BigInt 사용으로 숫자 깨짐 방지 시도)
+        let f = [0n, 1n];
+        for (let i = 2; i <= n + 3; i++) {
+            f[i] = f[i - 1] + f[i - 2];
+        }
+
+        let x = [], y = [], z = [], text = [];
+
+        for (let i = 1; i <= n; i++) {
+            // 계산 (시각화를 위해 로그값을 취하거나 일반 숫자로 변환)
+            let a = Number(f[i] * f[i + 3]);
+            let b = Number(2n * f[i + 1] * f[i + 2]);
+            let c = Number(f[i + 1]**2n + f[i + 2]**2n);
+
+            // 데이터가 너무 커지면 그래프가 안 보이므로 Infinity 체크
+            if (a === Infinity) break;
+
+            x.push(a);
+            y.push(b);
+            z.push(c);
+            text.push(`Iteration: ${i}<br>A: ${a.toExponential(2)}<br>B: ${b.toExponential(2)}<br>C: ${c.toExponential(2)}`);
+        }
+
+        // 그래프 설정
+        const trace = {
+            x: x, y: y, z: z,
+            mode: 'lines+markers',
+            type: 'scatter3d',
+            text: text,
+            hoverinfo: 'text',
+            line: {
+                width: 6,
+                color: z, // 높이에 따른 색상
+                colorscale: 'Spectral', // 이미지와 유사한 다채로운 색상
+                reversescale: true
+            },
+            marker: {
+                size: 4,
+                color: z,
+                colorscale: 'Spectral',
+                reversescale: true,
+                opacity: 0.8
+            }
+        };
+
+        const layout = {
+            paper_bgcolor: '#161b22',
+            plot_bgcolor: '#161b22',
+            margin: { l: 0, r: 0, b: 0, t: 0 },
+            scene: {
+                xaxis: { 
+                    title: 'Axis A', 
+                    backgroundcolor: "#0d1117",
+                    gridcolor: "#30363d",
+                    showbackground: true,
+                    zerolinecolor: "#ff7b72",
+                    type: 'log' // 숫자가 너무 크므로 로그 스케일 적용
+                },
+                yaxis: { 
+                    title: 'Axis B', 
+                    backgroundcolor: "#0d1117",
+                    gridcolor: "#30363d",
+                    showbackground: true,
+                    zerolinecolor: "#ff7b72",
+                    type: 'log'
+                },
+                zaxis: { 
+                    title: 'Axis C', 
+                    backgroundcolor: "#0d1117",
+                    gridcolor: "#30363d",
+                    showbackground: true,
+                    zerolinecolor: "#ff7b72",
+                    type: 'log'
+                },
+                camera: {
+                    eye: {x: 1.5, y: 1.5, z: 1.2} // 초기 각도를 이미지와 유사하게 설정
+                }
+            }
+        };
+
+        Plotly.newPlot('plot', [trace], layout);
+    }
+
+    window.onload = update;
+</script>
+
+</body>
+</html>
